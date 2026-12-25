@@ -1,0 +1,523 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ReelProfileAPI — Instagram Profile & Reels Data API (Pre-Launch Spec)",
+    "version": "0.1.0-prelaunch",
+    "description": "Planned REST API returning separate structured public Profile Objects and Reels Objects as JSON. Unaffiliated with Meta Platforms, Inc. or Instagram. Binary video downloads are excluded.",
+    "contact": {
+      "name": "ReelProfileAPI",
+      "email": "hello@reelprofileapi.com",
+      "url": "https://reelprofileapi.com/about/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.reelprofileapi.com",
+      "description": "Planned production API endpoint (Phase 1)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Profile",
+      "description": "Slow-changing public creator Profile Objects."
+    },
+    {
+      "name": "Reels",
+      "description": "High-velocity public Reels metadata and engagement telemetry."
+    }
+  ],
+  "paths": {
+    "/v1/instagram/profile": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "getProfileByHandle",
+        "summary": "Retrieve a public Profile Object (planned)",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._]{1,30}$"
+            },
+            "description": "Public account handle without leading @."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Structured public Profile Object (1 planned credit; 0.5x cached hit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid handle parameter (0 credits)."
+          },
+          "403": {
+            "description": "Target profile is private (0 credits)."
+          },
+          "404": {
+            "description": "Profile not found (0 credits)."
+          },
+          "429": {
+            "description": "Rate limit reached (0 credits)."
+          }
+        }
+      }
+    },
+    "/v1/instagram/profiles/batch": {
+      "post": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "batchGetProfiles",
+        "summary": "Resolve up to 50 public Profile Objects (planned)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "handles"
+                ],
+                "properties": {
+                  "handles": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Per-handle resolution list (1 planned credit per found HTTP 200 profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProfileObject"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/instagram/profile/metrics": {
+      "get": {
+        "tags": [
+          "Profile"
+        ],
+        "operationId": "getProfileMetricsHistory",
+        "summary": "Retrieve observed public profile counter snapshots (planned)",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "7d",
+                "30d",
+                "90d"
+              ],
+              "default": "30d"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time-series counter deltas (1 planned credit)."
+          }
+        }
+      }
+    },
+    "/v1/instagram/reels": {
+      "get": {
+        "tags": [
+          "Reels"
+        ],
+        "operationId": "listReelsByHandle",
+        "summary": "List paginated public Reels Objects for a handle (planned)",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 12
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated Reels metadata list (1 planned credit per page).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "object",
+                    "items"
+                  ],
+                  "properties": {
+                    "object": {
+                      "type": "string",
+                      "const": "list"
+                    },
+                    "next_cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReelObject"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Target profile is private (0 credits)."
+          },
+          "404": {
+            "description": "Handle not found (0 credits)."
+          }
+        }
+      }
+    },
+    "/v1/instagram/reels/{shortcode}": {
+      "get": {
+        "tags": [
+          "Reels"
+        ],
+        "operationId": "getReelByShortcode",
+        "summary": "Retrieve one public Reels Object by shortcode (planned)",
+        "parameters": [
+          {
+            "name": "shortcode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single Reels Object JSON (1 planned credit).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReelObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Reel not found (0 credits)."
+          }
+        }
+      }
+    },
+    "/v1/instagram/reels/{shortcode}/comments": {
+      "get": {
+        "tags": [
+          "Reels"
+        ],
+        "operationId": "listReelComments",
+        "summary": "List public comments for a Reel shortcode (planned)",
+        "parameters": [
+          {
+            "name": "shortcode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated public comment thread JSON (1 planned credit)."
+          }
+        }
+      }
+    },
+    "/v1/instagram/reels/audio/{audio_id}": {
+      "get": {
+        "tags": [
+          "Reels"
+        ],
+        "operationId": "listReelsByAudio",
+        "summary": "List public Reels referencing an audio track ID (planned)",
+        "parameters": [
+          {
+            "name": "audio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated Reels list by audio ID (1 planned credit)."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Set REELPROFILEAPI_API_KEY as Bearer token."
+      }
+    },
+    "schemas": {
+      "ProfileObject": {
+        "type": "object",
+        "required": [
+          "object",
+          "user_id",
+          "handle",
+          "is_verified",
+          "is_private",
+          "metrics",
+          "observed_at"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "profile"
+          },
+          "user_id": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "biography": {
+            "type": "string"
+          },
+          "bio_links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "is_verified": {
+            "type": "boolean"
+          },
+          "is_private": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "required": [
+              "follower_count",
+              "following_count",
+              "media_count"
+            ],
+            "properties": {
+              "follower_count": {
+                "type": "integer"
+              },
+              "following_count": {
+                "type": "integer"
+              },
+              "media_count": {
+                "type": "integer"
+              }
+            }
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReelObject": {
+        "type": "object",
+        "required": [
+          "object",
+          "reel_id",
+          "shortcode",
+          "author_handle",
+          "metrics",
+          "published_at",
+          "observed_at"
+        ],
+        "properties": {
+          "object": {
+            "type": "string",
+            "const": "reel"
+          },
+          "reel_id": {
+            "type": "string"
+          },
+          "shortcode": {
+            "type": "string"
+          },
+          "author_handle": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "hashtags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "audio_meta": {
+            "type": "object",
+            "properties": {
+              "audio_id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "artist": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "is_original_sound": {
+                "type": "boolean"
+              }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "required": [
+              "play_count",
+              "like_count",
+              "comment_count"
+            ],
+            "properties": {
+              "play_count": {
+                "type": "integer"
+              },
+              "like_count": {
+                "type": "integer"
+              },
+              "comment_count": {
+                "type": "integer"
+              }
+            }
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

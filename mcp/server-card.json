@@ -1,0 +1,85 @@
+{
+  "status": "pre-launch",
+  "serverInfo": {
+    "name": "reelprofileapi",
+    "title": "ReelProfileAPI — Instagram Profile & Reels Data API",
+    "version": "0.1.0-prelaunch",
+    "reverseDns": "com.reelprofileapi",
+    "homepage": "https://reelprofileapi.com/",
+    "documentation": "https://reelprofileapi.com/mcp/"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {},
+    "prompts": {}
+  },
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://api.reelprofileapi.com/mcp"
+  },
+  "authentication": {
+    "type": "bearer",
+    "envVar": "REELPROFILEAPI_API_KEY",
+    "header": "Authorization: Bearer <REELPROFILEAPI_API_KEY>"
+  },
+  "tools": [
+    {
+      "name": "profile_get",
+      "namespace": "profile",
+      "inputSummary": "handle",
+      "outputSchema": "ProfileObject",
+      "plannedCredits": "1 cr (0.5x cached)",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "profile_batch",
+      "namespace": "profile",
+      "inputSummary": "handles[] (max 50)",
+      "outputSchema": "ProfileObject[]",
+      "plannedCredits": "1 cr / found handle",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "profile_metrics",
+      "namespace": "profile",
+      "inputSummary": "handle, window",
+      "outputSchema": "MetricSnapshot[]",
+      "plannedCredits": "1 cr",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "reels_list",
+      "namespace": "reels",
+      "inputSummary": "handle, limit, cursor",
+      "outputSchema": "ReelObject[]",
+      "plannedCredits": "1 cr / page",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "reels_get",
+      "namespace": "reels",
+      "inputSummary": "shortcode",
+      "outputSchema": "ReelObject",
+      "plannedCredits": "1 cr",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "reels_comments",
+      "namespace": "reels",
+      "inputSummary": "shortcode, cursor",
+      "outputSchema": "Comment[]",
+      "plannedCredits": "1 cr / page",
+      "errorCharge": "0 cr"
+    },
+    {
+      "name": "reels_by_audio",
+      "namespace": "reels",
+      "inputSummary": "audio_id, cursor",
+      "outputSchema": "ReelObject[]",
+      "plannedCredits": "1 cr / page",
+      "errorCharge": "0 cr"
+    }
+  ]
+}
